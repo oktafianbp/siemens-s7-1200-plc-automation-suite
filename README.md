@@ -1,52 +1,67 @@
 # Siemens SIMATIC S7-1200 PLC Industrial Automation Suite
 
-Industrial programmable logic controller (PLC) engineering suite authored in **Siemens TIA Portal** using **Ladder Logic (LAD)** and **Function Block Diagram (FBD)**. The flagship architecture implements an automated high-speed bottle-filling and conveyor packaging line alongside 10 modular discrete industrial control blocks.
+[![PLC Safety Interlock Verification CI](https://github.com/oktafianbp/siemens-s7-1200-plc-automation-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/oktafianbp/siemens-s7-1200-plc-automation-suite/actions/workflows/ci.yml)
+[![Interactive PLC Simulator](https://img.shields.io/badge/Interactive_PLC_Stepper-oktafianbp.github.io-9A3412)](https://oktafianbp.github.io/#sim-plc-s7)
 
-## Engineering Scope
+Industrial programmable logic controller (PLC) engineering suite authored in **Siemens TIA Portal** using **Ladder Logic (LAD)**, **Function Block Diagram (FBD)**, and **IEC 61131-3 Structured Control Language (SCL)** mirrors. Built and verified on **Siemens SIMATIC S7-1200 (`CPU 1214 DC/DC/DC`)** and complemented by practical competency in **Beckhoff TwinCAT 3 (`TwinSAFE`, `Scope View`)**.
 
-Modern discrete manufacturing plants require deterministic cycle sequencing, hardware emergency-stop interlocks, and repeatable fault-recovery logic. This repository consolidates reusable IEC 61131-3 compliant control modules built and verified on the **Siemens SIMATIC S7-1200** platform.
+* **Simulation Video Demo:** [Watch TIA Portal S7-PLCSIM Sequence & FBD Recording](https://youtu.be/XCzKxR5flfQ)
+* **Interactive Browser Simulator:** [Step Through Exact I/O Interlocks Live](https://oktafianbp.github.io/#sim-plc-s7)
 
-## Flagship Control Architecture: Automated Bottle-Filling Line
+![Siemens S7-1200 Bottle-Filling Sequence & Safety Interlocks](docs/milk_filling_timing_diagram.svg)
 
-| Subsystem | Control Logic Implementation | Industrial Safety & Interlocks |
+---
+
+## 1. Flagship Control Architecture: Automated Bottle-Filling Line
+
+| Subsystem | Address & Sequence Logic | Industrial Safety & Interlocks |
 | :--- | :--- | :--- |
-| **Conveyor Drive & Indexing** | Start/Stop latch with photoelectric bottle presence detection (`I0.x`) | Hardwired E-Stop NC interlock, overload trip halt |
-| **Volumetric Filling Valve** | Timed/sensor-gated solenoid actuation (`TON` timer + level feedback) | Anti-overflow timeout guard and dry-run lockout |
-| **Capping & Batch Counter** | `CTU` production batch counter with auto-reset and pallet-full signaling | Jam detection watchdog halting upstream feed |
-| **Operator Mode Selection** | Auto / Manual jog separation with indicator lamp state machine | Safe-state initialization on power-up or fault clear |
+| **Start / Hardwired Stop** | `I0.0` Start PB, `I0.1` Stop/E-Stop NC | Immediate fail-safe drop of all `Q` outputs on `I0.1 = 0` (`Q0.5` Alarm latches) |
+| **Conveyor Indexing** | Photoelectric `I0.2` halts `Q0.0` Conveyor (`5.0 s` dwell) | Rising-edge latch prevents double-fill without bottle movement |
+| **Volumetric Filling Valve** | Solenoid `Q0.1` opens during dwell timer `TON = 5 s` | Hard mutual exclusion: `Q0.1` can never open while `Q0.0` runs |
+| **Thermal Control** | Tank heater `Q0.4` activates below `63.0 C` | `FC_AnalogScaling` clamps and normalizes `0..27648` raw counts |
+| **Tank Level & Refill** | Refill valve `Q0.6` & Alarm `Q0.5` trigger below `50.0 L` | Prevents dry-run cavitation or empty-fill cycles |
 
-## 10 Modular Control Library Blocks
+---
 
-1. Direct-On-Line (DOL) motor starter with thermal overload latch.
-2. Star-Delta (`Y-Delta`) reduced-voltage 3-phase motor starter with transition delay interlock.
-3. Forward-Reverse motor control with electrical and software mutual-exclusion interlocks.
-4. Sequential multi-motor startup/shutdown cascade (`TON` / `TOF` staged timing).
-5. Automatic liquid tank level controller (dual float switch hysteresis + dry-run pump guard).
-6. Conveyor sorting gate with proximity/optical reject diverter timing.
-7. Traffic and industrial yard intersection sequencer with pedestrian override.
-8. Batch mixing and heating sequence controller with temperature-hold timer.
-9. Parking/loading-bay vehicle counter (`CTUD` up/down capacity gate).
-10. Multi-zone alarm annunciator (ISA-18.1 style: first-out flash, acknowledge, reset).
+## 2. 10 Modular Control Library Blocks (`assets/` + `plc_scl/`)
 
-## Repository Layout
+1. **Direct-On-Line (DOL) & Latching Motor Control:** Safe-state power-up initialization and overload interlocks.
+2. **Star-Delta (`Y-Delta`) Starter Logic:** Reduced-voltage transition delay protecting mains during startup.
+3. **Forward-Reverse Motor Interlock:** Mutual-exclusion hardware and software direction guards.
+4. **3-Lane Traffic Light (v1 Multi-Timer):** Cascaded `TON` timing control across three phases.
+5. **3-Lane Traffic Light (v2 Comparator):** Single master timer driving comparator thresholds.
+6. **Basketball Shot/Score Counter (30 s Round):** Bonus time extension triggered above 20 counts.
+7. **Flow-Meter Volumetric Dosing:** `5 L` target setpoint with `1 L` tolerance band check.
+8. **Up/Down (`CTUD`) 5-Bay Parking Gate:** Bidirectional occupancy capacity gate.
+9. **Batch-of-5 Automated Packer:** Conveyor + pneumatic pusher batch counter.
+10. **Analog Scaling & Multi-Network Conversion:** `INT` / `REAL` / `DINT` scaling (`FC_AnalogScaling.scl`) and 3-lamp FBD control.
+
+---
+
+## 3. Repository Layout & Verification
 
 ```text
 siemens-s7-1200-plc-automation-suite/
-├── assets/         # TIA Portal LAD/FBD logic diagrams and simulation captures
-├── .gitignore      # Standard repository hygiene exclusions
-├── LICENSE         # MIT License
-└── README.md       # Technical documentation
+├── .github/workflows/ci.yml        # Automated CI scan-cycle safety interlock verification
+├── assets/                         # 48 TIA Portal LAD/FBD network captures & FBD screens
+├── docs/milk_filling_timing_diagram.svg
+├── plc_scl/
+│   ├── FB_MilkFillingLine.scl      # IEC 61131-3 Structured Text mirror of milk-filling logic
+│   └── FC_AnalogScaling.scl        # 0..27648 Siemens analog normalization block
+├── simulation/plc_scan_verifier.py # Python scan-cycle model matching FB_MilkFillingLine
+├── tags/s7_1200_io_tag_table.csv   # Standard TIA Portal I/O tag export table
+├── tests/test_plc_interlocks.py    # E-Stop, mutual-exclusion, heater & analog bounds tests
+├── LICENSE
+└── README.md
 ```
 
-## Tools & Standards
+Run interlock tests locally:
 
-- **Platform:** Siemens SIMATIC S7-1200 (`CPU 1214C` / `1215C` series)
-- **Engineering Environment:** Siemens TIA Portal (LAD, FBD, PLCSIM)
-- **Standards Referenced:** IEC 61131-3 (PLC Programming Languages), IEC 60947 (Low-Voltage Switchgear & Controlgear)
+```bash
+python -m unittest discover -s tests -v
+```
 
 ## Author & Portfolio
 
-- **Author:** Oktafian Bayu Prakosa, S.T. (Electrical & Industrial Automation Engineer)
-- **Interactive Portfolio:** https://bit.ly/oktafianbp-portfolio
-- **LinkedIn:** https://www.linkedin.com/in/oktafianbp/
-- **GitHub:** https://github.com/oktafianbp
+* **Oktafian Bayu Prakosa, S.T.** ([Live Interactive Portfolio](https://oktafianbp.github.io/#sim-plc-s7) · [LinkedIn](https://www.linkedin.com/in/oktafianbp/) · [YouTube Demo](https://youtu.be/XCzKxR5flfQ))

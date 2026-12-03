@@ -1,0 +1,66 @@
+FUNCTION_BLOCK "FB_MilkFillingLine"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT
+      iStart : Bool;          // %I0.0 Start Pushbutton (NO)
+      iStopNC : Bool;         // %I0.1 Stop / Emergency Stop (NC healthy = TRUE)
+      iBottleSensor : Bool;   // %I0.2 Photoelectric Bottle Sensor
+      iTankTempC : Real;      // Scaled tank temperature (deg C)
+      iTankLevelL : Real;     // Scaled milk tank volume (Liters)
+   END_VAR
+
+   VAR_OUTPUT
+      qConveyor : Bool;       // %Q0.0 Conveyor Motor
+      qFillValve : Bool;      // %Q0.1 Bottle Filling Solenoid
+      qHeater : Bool;         // %Q0.4 Tank Heater (< 63.0 C)
+      qAlarm : Bool;          // %Q0.5 Operator Alarm Beacon
+      qRefillValve : Bool;    // %Q0.6 Supply Refill Valve (< 50.0 L)
+   END_VAR
+
+   VAR
+      statRunLatch : Bool := FALSE;
+      statDwellActive : Bool := FALSE;
+      statPrevBottle : Bool := FALSE;
+      tonFillDwell : TON;
+   END_VAR
+
+BEGIN
+   // Hardwired fail-safe stop priority: immediately de-energize all outputs
+   IF NOT #iStopNC THEN
+      #statRunLatch := FALSE;
+      #statDwellActive := FALSE;
+      #qConveyor := FALSE;
+      #qFillValve := FALSE;
+      #qHeater := FALSE;
+      #qRefillValve := FALSE;
+      #qAlarm := TRUE;
+      #statPrevBottle := #iBottleSensor;
+      RETURN;
+   END_IF;
+
+   IF #iStart THEN
+      #statRunLatch := TRUE;
+   END_IF;
+
+   // Rising-edge bottle detection pauses conveyor for 5 s volumetric fill dwell
+   IF #statRunLatch AND #iBottleSensor AND NOT #statPrevBottle AND NOT #statDwellActive THEN
+      #statDwellActive := TRUE;
+   END_IF;
+   #statPrevBottle := #iBottleSensor;
+
+   #tonFillDwell(IN := #statDwellActive AND #statRunLatch,
+                 PT := T#5S);
+
+   IF #tonFillDwell.Q THEN
+      #statDwellActive := FALSE;
+   END_IF;
+
+   // Mutual exclusion: conveyor runs ONLY when dwell/fill is inactive
+   #qConveyor := #statRunLatch AND NOT #statDwellActive;
+   #qFillValve := #statRunLatch AND #statDwellActive AND NOT #qConveyor;
+
+   // Closed-loop thermal and tank inventory safeguards
+   #qHeater := #statRunLatch AND (#iTankTempC < 63.0);
+   #qRefillValve := #statRunLatch AND (#iTankLevelL < 50.0);
+   #qAlarm := (#statRunLatch AND (#iTankLevelL < 50.0));
+END_FUNCTION_BLOCK

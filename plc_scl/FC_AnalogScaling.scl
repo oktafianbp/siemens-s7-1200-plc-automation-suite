@@ -1,0 +1,27 @@
+FUNCTION "FC_AnalogScaling" : Real
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT
+      iRawCounts : Int;       // Siemens S7-1200 unipolar analog input (0 .. 27648)
+      iScaleMin : Real;
+      iScaleMax : Real;
+   END_VAR
+
+   VAR_TEMP
+      tClamped : Real;
+      tNormalized : Real;
+   END_VAR
+
+BEGIN
+   // Clamp raw analog counts to valid Siemens nominal range before linear normalization
+   IF #iRawCounts <= 0 THEN
+      #tClamped := 0.0;
+   ELSIF #iRawCounts >= 27648 THEN
+      #tClamped := 27648.0;
+   ELSE
+      #tClamped := INT_TO_REAL(#iRawCounts);
+   END_IF;
+
+   #tNormalized := #tClamped / 27648.0;
+   #FC_AnalogScaling := #iScaleMin + (#tNormalized * (#iScaleMax - #iScaleMin));
+END_FUNCTION

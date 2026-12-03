@@ -1,0 +1,11 @@
+tag_name,plc_address,data_type,direction,electrical_device,safety_interlock_rule
+Start_PB,%I0.0,Bool,Input,Normally-Open Pushbutton (24 VDC),Latches auto cycle only when Stop_NC is healthy
+Stop_EStop_NC,%I0.1,Bool,Input,Hardwired NC Emergency Stop / Stop,Drops all Q outputs on logic 0
+Bottle_Sensor,%I0.2,Bool,Input,Photoelectric Proximity Sensor,Triggers 5 s conveyor dwell on rising edge
+Conveyor_Drive,%Q0.0,Bool,Output,Main Bottle Indexing Conveyor Relay,Interlocked OFF during Filling_Solenoid activation
+Filling_Solenoid,%Q0.1,Bool,Output,Milk Dispensing Solenoid Valve,Energizes strictly while Conveyor_Drive is OFF and timer active
+Tank_Heater,%Q0.4,Bool,Output,Milk Pasteurization Heater Contactor,Auto-activates below 63.0 C tank setpoint
+System_Alarm,%Q0.5,Bool,Output,Visual and Acoustic Warning Lamp/Horn,Latches on Stop/E-Stop fault or low-level refill threshold
+Refill_Valve,%Q0.6,Bool,Output,Supply Tank Replenishment Solenoid,Auto-activates below 50.0 L tank level
+Tank_Temp_Raw,%IW64,Int,Input,0-27648 Analog Temperature Transmitter,Scaled via FC_AnalogScaling to engineering Celsius
+Tank_Level_Raw,%IW66,Int,Input,0-27648 Capacitive Level Transmitter,Scaled via FC_AnalogScaling to liters (0-200 L)
