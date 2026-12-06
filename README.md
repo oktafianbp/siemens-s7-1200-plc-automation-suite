@@ -12,7 +12,7 @@
 Industrial programmable logic controller (PLC) engineering suite authored in **Siemens TIA Portal** using **Ladder Logic (LAD)**, **Function Block Diagram (FBD)**, and **IEC 61131-3 Structured Control Language (SCL)** mirrors. Built and verified on **Siemens SIMATIC S7-1200 (`CPU 1214 DC/DC/DC`)** and complemented by practical competency in **Beckhoff TwinCAT 3 (`TwinSAFE`, `Scope View`)**.
 
 * **Simulation Video Demo:** [Watch TIA Portal S7-PLCSIM Sequence & FBD Recording](https://youtu.be/XCzKxR5flfQ)
-* **Interactive Browser Simulator:** [Step Through Exact I/O Interlocks Live](https://oktafianbp.github.io/#sim-plc-s7)
+* **Interactive Browser Simulator:** [Case Study](https://oktafianbp.github.io/projects/s7-1200-plc-edge-iiot/) · [Zero-Login Lab 06](https://oktafianbp.github.io/labs/06-plc-s7-1200-scan-interlock/) · [Step Through Exact I/O Interlocks Live](https://oktafianbp.github.io/#sim-plc-s7)
 
 ![Siemens S7-1200 Bottle-Filling Sequence & Safety Interlocks](docs/milk_filling_timing_diagram.svg)
 
