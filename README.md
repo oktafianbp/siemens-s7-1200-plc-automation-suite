@@ -1,7 +1,13 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/header-light.svg">
+  <img alt="Siemens SIMATIC S7-1200 PLC Automation & Control Suite" src="assets/header-light.svg" width="880">
+</picture>
+
 # Siemens SIMATIC S7-1200 PLC Industrial Automation Suite
 
 [![PLC Safety Interlock Verification CI](https://github.com/oktafianbp/siemens-s7-1200-plc-automation-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/oktafianbp/siemens-s7-1200-plc-automation-suite/actions/workflows/ci.yml)
-[![Interactive PLC Simulator](https://img.shields.io/badge/Interactive_PLC_Stepper-oktafianbp.github.io-9A3412)](https://oktafianbp.github.io/#sim-plc-s7)
+[![Interactive PLC Simulator](https://img.shields.io/badge/Interactive_PLC_Stepper-oktafianbp.github.io-047857)](https://oktafianbp.github.io/#sim-plc-s7)
 
 Industrial programmable logic controller (PLC) engineering suite authored in **Siemens TIA Portal** using **Ladder Logic (LAD)**, **Function Block Diagram (FBD)**, and **IEC 61131-3 Structured Control Language (SCL)** mirrors. Built and verified on **Siemens SIMATIC S7-1200 (`CPU 1214 DC/DC/DC`)** and complemented by practical competency in **Beckhoff TwinCAT 3 (`TwinSAFE`, `Scope View`)**.
 
@@ -65,3 +71,22 @@ python -m unittest discover -s tests -v
 ## Author & Portfolio
 
 * **Oktafian Bayu Prakosa, S.T.** ([Live Interactive Portfolio](https://oktafianbp.github.io/#sim-plc-s7) · [LinkedIn](https://www.linkedin.com/in/oktafianbp/) · [YouTube Demo](https://youtu.be/XCzKxR5flfQ))
+
+---
+
+## Architecture Overview
+
+```mermaid
+flowchart TD
+  PB["I0.0 Start / I0.1 E-Stop NC"] --> SEQ["FC/FB Control Sequence"]
+  SEN["I0.2 Photoelectric + Temp/Level"] --> SEQ
+  SEQ -->|"I0.1 = 1 &amp; Valid"| ACT["Q0.0 Conveyor / Q0.1 Fill / Q0.4 Heat"]
+  SEQ -->|"E-Stop Drop or Fault"| ALM["Q0.5 Alarm Latch"]
+```
+
+## Governance, Decisions & Dual-Forge Mirror
+
+* **Architecture Decision Record:** [ADR 0001](docs/adr/0001-architecture.md)
+* **Security & Changelog:** [SECURITY.md](SECURITY.md) | [CHANGELOG.md](CHANGELOG.md)
+* **GitLab Dual-Forge Profile:** [gitlab.com/oktafianbp](https://gitlab.com/oktafianbp) (automated push sync via `.github/workflows/mirror-gitlab.yml`)
+
