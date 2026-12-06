@@ -90,3 +90,25 @@ flowchart TD
 * **Security & Changelog:** [SECURITY.md](SECURITY.md) | [CHANGELOG.md](CHANGELOG.md)
 * **GitLab Dual-Forge Profile:** [gitlab.com/oktafianbp](https://gitlab.com/oktafianbp) (automated push sync via `.github/workflows/mirror-gitlab.yml`)
 
+<!-- DIATAXIS_V7_START -->
+---
+
+## 1. Tutorial (Quickstart)
+
+1. Run `python -m unittest discover -s tests -v` to assert conveyor/valve mutual exclusion (`%Q0.0` / `%Q0.1`).
+2. Open [Colab 06](https://colab.research.google.com/github/oktafianbp/siemens-s7-1200-plc-automation-suite/blob/main/notebooks/06_iec61131_plc_scan_cycle_and_safety_interlocks.ipynb) to step through OB1 scan cycles.
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/oktafianbp/siemens-s7-1200-plc-automation-suite/blob/main/notebooks/06_iec61131_plc_scan_cycle_and_safety_interlocks.ipynb)
+
+## 2. How-To Guides
+
+- Inspect SCL mirrors in `plc_scl/` to port Star-Delta starter, Analog scaling, and Bottling interlocks to TIA Portal.
+- Verify NC E-Stop (`%I0.1`) de-energizes outputs deterministically within one OB1 scan cycle.
+
+## 3. Reference
+
+- [Colab 06 PLC Scan-Cycle Notebook](notebooks/06_iec61131_plc_scan_cycle_and_safety_interlocks.ipynb)
+- `docs/plc_timing_trace.json` & TIA Video showcase
+## 4. Explanation
+
+Expressing IEC 61131-3 interlocks as testable deterministic state machines alongside Python CI & Colab scan-cycle traces makes TIA Portal logic reviewable even without a PLC license installed.
+<!-- DIATAXIS_V7_END -->
