@@ -7,7 +7,7 @@
 # Siemens SIMATIC S7-1200 PLC Industrial Automation Suite
 
 [![PLC Safety Interlock Verification CI](https://github.com/oktafianbp/siemens-s7-1200-plc-automation-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/oktafianbp/siemens-s7-1200-plc-automation-suite/actions/workflows/ci.yml)
-[![Interactive PLC Simulator](https://img.shields.io/badge/Interactive_PLC_Stepper-oktafianbp.github.io-047857)](https://oktafianbp.github.io/#sim-plc-s7)
+[![Interactive PLC Simulator](https://img.shields.io/badge/Interactive_PLC_Stepper-oktafianbp.github.io-047857)](https://oktafianbp.github.io/plc-studio/)
 
 Industrial programmable logic controller (PLC) engineering suite authored in **Siemens TIA Portal** using **Ladder Logic (LAD)**, **Function Block Diagram (FBD)**, and **IEC 61131-3 Structured Control Language (SCL)** mirrors. Built and verified on **Siemens SIMATIC S7-1200 (`CPU 1214 DC/DC/DC`)** and complemented by practical competency in **Beckhoff TwinCAT 3 (`TwinSAFE`, `Scope View`)**.
 
@@ -70,7 +70,7 @@ python -m unittest discover -s tests -v
 
 ## Author & Portfolio
 
-* **Oktafian Bayu Prakosa, S.T.** ([Live Interactive Portfolio](https://oktafianbp.github.io/#sim-plc-s7) · [LinkedIn](https://www.linkedin.com/in/oktafianbp/) · [YouTube Demo](https://youtu.be/XCzKxR5flfQ))
+* **Oktafian Bayu Prakosa, S.T.** ([Live Interactive Portfolio](https://oktafianbp.github.io/plc-studio/) · [LinkedIn](https://www.linkedin.com/in/oktafianbp/) · [YouTube Demo](https://youtu.be/XCzKxR5flfQ))
 
 ---
 
