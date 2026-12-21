@@ -1,11 +1,13 @@
 cff-version: 1.2.0
 title: "Siemens SIMATIC S7-1200 PLC Industrial Automation Suite"
-message: "If you reference this engineering architecture or verification suite, please cite it as below."
+message: "If you reference this engineering architecture or verification suite, please cite this metadata."
 type: software
 authors:
   - family-names: "Prakosa"
     given-names: "Oktafian Bayu"
     email: "ooktafian77@gmail.com"
 repository-code: "https://github.com/oktafianbp/siemens-s7-1200-plc-automation-suite"
-date-released: "2026-12-06"
+url: "https://oktafianbp.github.io/projects/s7-1200-plc-edge-iiot/"
+date-released: "2026-12-21"
 license: "MIT"
+abstract: "Siemens SIMATIC S7-1200 (CPU 1214) TIA Portal LAD/FBD/SCL automation library and IEC 61131-3 safety interlock verification suite (5.0 s fill dwell, < 63.0 °C heater, hardwired NC E-Stop drop) complemented by Beckhoff TwinCAT 3 patterns."

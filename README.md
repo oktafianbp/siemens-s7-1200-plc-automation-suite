@@ -7,7 +7,7 @@
 # Siemens SIMATIC S7-1200 PLC Industrial Automation Suite
 
 [![PLC Safety Interlock Verification CI](https://github.com/oktafianbp/siemens-s7-1200-plc-automation-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/oktafianbp/siemens-s7-1200-plc-automation-suite/actions/workflows/ci.yml)
-[![Interactive PLC Simulator](https://img.shields.io/badge/Interactive_PLC_Stepper-oktafianbp.github.io-047857)](https://oktafianbp.github.io/plc-studio/)
+[![Interactive PLC Simulator](https://img.shields.io/badge/Interactive_PLC_Stepper-oktafianbp.github.io-0B5D4E)](https://oktafianbp.github.io/plc-studio/)
 
 Industrial programmable logic controller (PLC) engineering suite authored in **Siemens TIA Portal** using **Ladder Logic (LAD)**, **Function Block Diagram (FBD)**, and **IEC 61131-3 Structured Control Language (SCL)** mirrors. Built and verified on **Siemens SIMATIC S7-1200 (`CPU 1214 DC/DC/DC`)** and complemented by practical competency in **Beckhoff TwinCAT 3 (`TwinSAFE`, `Scope View`)**.
 
@@ -25,7 +25,7 @@ Industrial programmable logic controller (PLC) engineering suite authored in **S
 | **Start / Hardwired Stop** | `I0.0` Start PB, `I0.1` Stop/E-Stop NC | Immediate fail-safe drop of all `Q` outputs on `I0.1 = 0` (`Q0.5` Alarm latches) |
 | **Conveyor Indexing** | Photoelectric `I0.2` halts `Q0.0` Conveyor (`5.0 s` dwell) | Rising-edge latch prevents double-fill without bottle movement |
 | **Volumetric Filling Valve** | Solenoid `Q0.1` opens during dwell timer `TON = 5 s` | Hard mutual exclusion: `Q0.1` can never open while `Q0.0` runs |
-| **Thermal Control** | Tank heater `Q0.4` activates below `63.0 C` | `FC_AnalogScaling` clamps and normalizes `0..27648` raw counts |
+| **Thermal Control** | Tank heater `Q0.4` activates below `63.0 °C` | `FC_AnalogScaling` clamps and normalizes `0..27648` raw counts |
 | **Tank Level & Refill** | Refill valve `Q0.6` & Alarm `Q0.5` trigger below `50.0 L` | Prevents dry-run cavitation or empty-fill cycles |
 
 ---
@@ -93,22 +93,25 @@ flowchart TD
 <!-- DIATAXIS_V7_START -->
 ---
 
-## 1. Tutorial (Quickstart)
+## 4. Documentation Map (Diataxis)
+
+### Tutorial (Quickstart)
 
 1. Run `python -m unittest discover -s tests -v` to assert conveyor/valve mutual exclusion (`%Q0.0` / `%Q0.1`).
-2. Open [Colab 06](https://colab.research.google.com/github/oktafianbp/siemens-s7-1200-plc-automation-suite/blob/main/notebooks/06_iec61131_plc_scan_cycle_and_safety_interlocks.ipynb) to step through OB1 scan cycles.
+2. Open [Colab 06](https://colab.research.google.com/github/oktafianbp/siemens-s7-1200-plc-automation-suite/blob/main/notebooks/06_iec61131_plc_scan_cycle_and_safety_interlocks.ipynb) or [WASM Lab 06](https://oktafianbp.github.io/labs/06-plc-s7-1200-scan-interlock/wasm/) to step through OB1 scan cycles.
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/oktafianbp/siemens-s7-1200-plc-automation-suite/blob/main/notebooks/06_iec61131_plc_scan_cycle_and_safety_interlocks.ipynb)
 
-## 2. How-To Guides
+### How-To Guides
 
 - Inspect SCL mirrors in `plc_scl/` to port Star-Delta starter, Analog scaling, and Bottling interlocks to TIA Portal.
 - Verify NC E-Stop (`%I0.1`) de-energizes outputs deterministically within one OB1 scan cycle.
 
-## 3. Reference
+### Reference
 
 - [Colab 06 PLC Scan-Cycle Notebook](notebooks/06_iec61131_plc_scan_cycle_and_safety_interlocks.ipynb)
 - `docs/plc_timing_trace.json` & TIA Video showcase
-## 4. Explanation
+
+### Explanation
 
 Expressing IEC 61131-3 interlocks as testable deterministic state machines alongside Python CI & Colab scan-cycle traces makes TIA Portal logic reviewable even without a PLC license installed.
 <!-- DIATAXIS_V7_END -->
