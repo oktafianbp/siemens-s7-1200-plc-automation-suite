@@ -1,5 +1,13 @@
 name: PLC Safety Interlock Verification CI
 
+# Note on Siemens S7-1200 SCL Compilation:
+# Full binary compilation of IEC 61131-3 SCL blocks for SIMATIC S7-1200 requires a licensed
+# Siemens TIA Portal installation, which cannot run on GitHub-hosted Linux runners.
+# This CI workflow validates:
+#   1. SCL source syntax contract (FUNCTION_BLOCK / FUNCTION structure & END markers),
+#   2. TIA Portal I/O tag table CSV mapping integrity (tags/s7_1200_io_tag_table.csv), and
+#   3. Deterministic Python OB1 scan-cycle unit tests + 10,000-scan simulation invariant fuzzer.
+
 on:
   push:
     branches: [main]
@@ -17,5 +25,41 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
-      - name: Run Siemens S7-1200 Interlock & Scaling Tests
-        run: python -m unittest discover -s tests -v
+      - name: Validate SCL Source Contract & I/O CSV Tag Table
+        run: |
+          python - <<'PY'
+          import csv, pathlib
+          fb = pathlib.Path("plc_scl/FB_MilkFillingLine.scl").read_text(encoding="utf-8")
+          fc = pathlib.Path("plc_scl/FC_AnalogScaling.scl").read_text(encoding="utf-8")
+          assert 'FUNCTION_BLOCK "FB_MilkFillingLine"' in fb and "END_FUNCTION_BLOCK" in fb
+          assert 'FUNCTION "FC_AnalogScaling"' in fc and "END_FUNCTION" in fc
+          with open("tags/s7_1200_io_tag_table.csv", encoding="utf-8", newline="") as f:
+              rows = list(csv.DictReader(f))
+          addrs = {r["plc_address"] for r in rows}
+          for req in ("%I0.0", "%I0.1", "%I0.2", "%Q0.0", "%Q0.1", "%Q0.4", "%Q0.5", "%Q0.6", "%IW64", "%IW66"):
+              assert req in addrs, f"Missing PLC tag address: {req}"
+          print(f"SCL & I/O CSV CONTRACT PASS: {len(rows)} tags verified.")
+          PY
+      - name: Run Siemens S7-1200 Interlock, Scaling & 10,000-Scan Simulation Fuzzer Tests
+        run: |
+          python -m unittest discover -s tests -v
+          python - <<'PY'
+          import random, sys
+          sys.path.insert(0, "simulation")
+          from plc_scan_verifier import MilkFillingInputs, S7MilkFillingPLC
+          rng = random.Random(2026)
+          plc = S7MilkFillingPLC()
+          for _ in range(10000):
+              out = plc.scan(
+                  MilkFillingInputs(
+                      start_pb=rng.random() < 0.25,
+                      stop_nc=rng.random() > 0.08,
+                      bottle_sensor=rng.random() < 0.35,
+                      tank_temp_c=rng.uniform(55.0, 72.0),
+                      tank_level_l=rng.uniform(35.0, 120.0),
+                  ),
+                  dt_ms=500,
+              )
+              assert not (out.q0_0_conveyor and out.q0_1_fill_valve), "Mutual exclusion violation!"
+          print("SIMULATION FUZZER PASS: 10,000 scans, 0 safety violations.")
+          PY
