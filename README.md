@@ -20,7 +20,7 @@ Author: **Oktafian Bayu Prakosa, S.T.** ([Case Study (/projects/s7-1200-plc-suit
 
 This automation suite documents 10 modular PLC control applications authored in **Siemens TIA Portal** (Ladder Logic `LAD`, Function Block Diagram `FBD`, and IEC 61131-3 Structured Control Language `SCL`) targeting **Siemens SIMATIC S7-1200 (`CPU 1214 DC/DC/DC`)**, complemented by practical exposure to **Beckhoff TwinCAT 3 (`TwinSAFE`, `Scope View`)**.
 
-Because full Siemens S7-1200 SCL compilation requires a licensed TIA Portal installation unavailable on public Linux CI runners, this repository publishes human-readable `.scl` mirrors (`plc_scl/`), exported TIA Portal I/O tag tables (`tags/s7_1200_io_tag_table.csv`), 48 TIA Portal network captures (`assets/`), and a deterministic Python scan-cycle simulator + CI verification suite.
+Because full Siemens S7-1200 SCL compilation requires a licensed TIA Portal installation unavailable on public Linux CI runners, this repository publishes human-readable `.scl` mirrors (`plc_scl/`), exported TIA Portal I/O tag tables (`tags/s7_1200_io_tag_table.csv`), 48 TIA Portal network captures (`assets/`), and a Python scan-cycle simulator + CI verification suite.
 
 ---
 
