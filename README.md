@@ -101,7 +101,7 @@ flowchart TD
 ### Reference
 
 * [`plc_scl/FB_MilkFillingLine.scl`](plc_scl/FB_MilkFillingLine.scl) · [`plc_scl/FC_AnalogScaling.scl`](plc_scl/FC_AnalogScaling.scl) · [`tags/s7_1200_io_tag_table.csv`](tags/s7_1200_io_tag_table.csv) · [`docs/plc_timing_trace.json`](docs/plc_timing_trace.json)
-* [Case Study (/projects/s7-1200-plc-suite/)](https://oktafianbp.github.io/projects/s7-1200-plc-suite/) · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md) · [GitLab Mirror](https://gitlab.com/oktafianbp)
+* [Case Study (/projects/s7-1200-plc-suite/)](https://oktafianbp.github.io/projects/s7-1200-plc-suite/) · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)
 
 ### Explanation
 
